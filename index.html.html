@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Descubre tu técnica de estudio ideal</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+background:#f3f7fc;
+padding:16px;
+color:#1f2937;
+}
+.container{
+max-width:700px;
+margin:auto;
+background:#fff;
+border-radius:20px;
+padding:20px;
+box-shadow:0 4px 20px rgba(0,0,0,.08);
+}
+h1{text-align:center;color:#234}
+.subtitle{text-align:center;margin:10px 0 20px;color:#666}
+.progress{
+height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin-bottom:20px;
+}
+.progress-bar{
+height:100%;width:14%;background:#4a90e2;transition:.4s;
+}
+.question{display:none;animation:fade .3s}
+.question.active{display:block}
+.question h3{margin-bottom:15px}
+.option{
+display:block;
+padding:14px;
+margin:10px 0;
+border:2px solid #e5e7eb;
+border-radius:12px;
+cursor:pointer;
+}
+.option input{margin-right:10px}
+.nav{
+display:flex;
+justify-content:space-between;
+margin-top:20px;
+gap:10px;
+}
+button{
+flex:1;
+padding:14px;
+border:none;
+border-radius:12px;
+background:#4a90e2;
+color:white;
+font-size:16px;
+}
+button:disabled{opacity:.5}
+.result{
+display:none;
+margin-top:20px;
+padding:20px;
+border-radius:16px;
+background:#eef6ff;
+}
+.tech{font-size:24px;font-weight:bold;color:#1d4ed8;margin:10px 0}
+@keyframes fade{
+from{opacity:0;transform:translateY(10px)}
+to{opacity:1;transform:translateY(0)}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Descubre tu técnica de estudio ideal</h1>
+<p class="subtitle">Responde el test y encuentra el método que mejor se adapta a ti.</p>
+
+<div class="progress"><div class="progress-bar" id="bar"></div></div>
+
+<form id="quiz"></form>
+
+<div class="nav">
+<button id="prev" type="button">Anterior</button>
+<button id="next" type="button">Siguiente</button>
+</div>
+
+<div class="result" id="result"></div>
+</div>
+
+<script>
+const preguntas=[
+["¿Cómo prefieres aprender información nueva?",["En sesiones cortas y concentradas.",1],["Con diagramas visuales.",2],["Con apuntes organizados.",3],["Con preguntas y respuestas.",4]],
+["¿Qué te ayuda más al estudiar?",["Bloques de tiempo.",1],["Esquemas.",2],["Resúmenes.",3],["Cuestionarios.",5]],
+["Cuando no entiendes un tema...",["Lo explico con mis palabras.",7],["Lo repaso días después.",6],["Reorganizo apuntes.",3],["Creo un mapa visual.",2]],
+["¿Cómo preparas un examen?",["Flashcards.",4],["Simulacros.",5],["Repasos periódicos.",6],["Pomodoros.",1]],
+["Tu estilo es...",["Visual.",2],["Organizado.",3],["Analítico.",5],["Constante.",6]],
+["¿Qué te motiva?",["Completar intervalos.",1],["Memorizar rápido.",4],["Evaluarme.",5],["Enseñar.",7]],
+["¿Cómo recuerdas mejor?",["Visualizando.",2],["Tarjetas.",4],["Repasando.",6],["Explicando.",7]]
+];
+
+const tecnicas={
+1:["Técnica Pomodoro","Te favorecen sesiones cortas y enfocadas.","Estudia 25 min y descansa 5."],
+2:["Mapas Mentales","Aprendes visualmente.","Usa colores y conexiones."],
+3:["Método Cornell","Te gusta la organización.","Divide la hoja en notas, claves y resumen."],
+4:["Flashcards","Memorizas mediante práctica activa.","Usa tarjetas físicas o digitales."],
+5:["Autoevaluación","Aprendes comprobando conocimientos.","Haz simulacros frecuentes."],
+6:["Aprendizaje Espaciado","Retienes mejor con repasos distribuidos.","Repasa en días diferentes."],
+7:["Método Feynman","Comprendes explicando.","Enseña el tema con palabras simples."]
+};
+
+const quiz=document.getElementById("quiz");
+
+preguntas.forEach((p,i)=>{
+let div=document.createElement("div");
+div.className="question"+(i===0?" active":"");
+div.innerHTML=`<h3>${i+1}. ${p[0]}</h3>`+
+p.slice(1).map((o,j)=>`
+<label class="option">
+<input type="radio" name="q${i}" value="${o[1]}"> ${o[0]}
+</label>`).join("");
+quiz.appendChild(div);
+});
+
+let actual=0;
+const qs=document.querySelectorAll(".question");
+
+function actualizar(){
+qs.forEach((q,i)=>q.classList.toggle("active",i===actual));
+document.getElementById("bar").style.width=((actual+1)/7*100)+"%";
+document.getElementById("prev").disabled=actual===0;
+document.getElementById("next").textContent=actual===6?"Ver resultado":"Siguiente";
+}
+actualizar();
+
+document.getElementById("prev").onclick=()=>{
+if(actual>0){actual--;actualizar();}
+};
+
+document.getElementById("next").onclick=()=>{
+const sel=document.querySelector(`input[name="q${actual}"]:checked`);
+if(!sel){alert("Selecciona una respuesta.");return;}
+if(actual<6){actual++;actualizar();return;}
+
+const respuestas=document.querySelectorAll("input:checked");
+let freq={1:0,2:0,3:0,4:0,5:0,6:0,7:0};
+respuestas.forEach(r=>freq[r.value]++);
+
+let ganador=Object.keys(freq).reduce((a,b)=>freq[a]>freq[b]?a:b);
+
+document.getElementById("result").style.display="block";
+document.getElementById("result").innerHTML=`
+<h2>Resultado</h2>
+<div class="tech">${tecnicas[ganador][0]}</div>
+<p><strong>¿Por qué?</strong> ${tecnicas[ganador][1]}</p>
+<br>
+<p><strong>Sugerencia:</strong> ${tecnicas[ganador][2]}</p>`;
+
+window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+};
+</script>
+</body>
+</html>
